@@ -9,7 +9,7 @@ const storageKey = 'dasha-birthday-quest-v1';
 const maxSpins = 10;
 const winChance = 0.12;
 const upgrades = [
-  { id: 'tap', name: 'Кудрявый турбонаддув', icon: '↗', unit: 'за тап', rates: [1, 2, 4, 7, 11, 16], costs: [1, 1, 1, 1, 1] }, // 35, 140, 480, 1250, 2800
+  { id: 'tap', name: 'Кудрявый турбонаддув', icon: '↗', unit: 'за тап', rates: [1, 2, 4, 7, 11, 16], costs: [35, 140, 480, 1250, 2800] }, // 35, 140, 480, 1250, 2800
   { id: 'auto', name: 'Хохма на холостых', icon: '⏱', unit: 'в секунду', rates: [0, 1, 3, 6, 11, 18], costs: [85, 320, 950, 2300, 4800] },
 ];
 
