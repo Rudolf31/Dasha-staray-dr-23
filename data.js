@@ -21,14 +21,17 @@ export const signs = [
 ];
 
 export const games = [
-  { id: 'zodiac', title: 'Зодиак', icon: '♐', threshold: 40, gift: 'Венерина мухоловка', description: 'Узнай дни рождения гостей и угадай их знаки.' },
-  { id: 'slots', title: 'Игровой автомат', icon: '🎰', threshold: 150, gift: 'Новогодняя игрушка', description: 'Крути барабаны до выигрышной комбинации.' },
-  { id: 'platformer', title: 'Все на праздник', icon: '🎈', threshold: 400, gift: 'Набор для глинтвейна', description: 'Собери друзей и приведи их на день рождения.' },
+  { id: 'zodiac', title: 'Зодиак', icon: '♐', threshold: 450, gift: 'Венерина мухоловка', description: 'Узнай дни рождения гостей и угадай их знаки.' },
+  { id: 'slots', title: 'Игровой автомат', icon: '🎰', threshold: 2200, gift: 'Новогодняя игрушка', description: 'Крути барабаны до выигрышной комбинации.' },
+  { id: 'platformer', title: 'Все на праздник', icon: '🎈', threshold: 7000, gift: 'Набор для глинтвейна', description: 'Собери друзей и приведи их на день рождения.' },
 ];
 
 export const slotMisses = [
   { symbols: ['🍋', '🍒', '🍋'], message: 'Почти получилось.' },
-  { symbols: ['⭐', '🍋', '⭐'], message: 'Ещё одна попытка!' },
+  { symbols: ['⭐', '🍋', '⭐'], message: 'Так держать!' },
   { symbols: ['🍒', '⭐', '🍋'], message: 'Барабаны разминаются.' },
-  { symbols: ['🔔', '🍒', '🔔'], message: 'Одна хохма в эфире!' },
+  { symbols: ['🔔', '🍒', '🔔'], message: 'Вперёд, лохушка!' },
+  { symbols: ['🎁', '⭐', '🎁'], message: 'Два из трёх. Кудрявая, давай ещё!' },
+  { symbols: ['🍒', '🔔', '⭐'], message: 'Ну же, Жигуль, заводись!' },
+  { symbols: ['⭐', '🎁', '🍋'], message: 'Вот-вот повезёт!' },
 ];

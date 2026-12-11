@@ -12,7 +12,10 @@
   <div class="shell">
     <header class="topbar">
       <a class="brand" href="./"><span aria-hidden="true">✦</span> Хохма-квест</a>
-      <span class="top-status" id="ticket-count"></span>
+      <div class="header-actions">
+        <span class="top-status" id="ticket-count"></span>
+        <button type="button" class="sound-toggle" data-sound-toggle aria-label="Звук" hidden>Звук</button>
+      </div>
     </header>
     <main id="quest">
       <header class="welcome">
@@ -25,8 +28,9 @@
         <section class="card clicker" aria-label="Кликер">
           <div class="balance"><strong id="balance">0</strong><span>ХОХМ НА СЧЁТЧИКЕ</span></div>
           <div class="tap-area">
-            <button class="tap" id="tap" type="button" aria-label="Выдать хохму"><span aria-hidden="true">✦</span><strong>ХОХМА</strong><small id="tap-rate">+1 за тап</small></button>
+            <button class="tap" id="tap" type="button" aria-label="Выдать хохму"><span aria-hidden="true">✦</span><strong>ХОХМА</strong></button>
           </div>
+          <p class="tap-rate" id="tap-rate">+1 за тап</p>
           <div class="progress-copy"><span id="progress-label">До первой игры</span><strong id="progress-value"></strong></div>
           <progress id="progress" value="0" max="40" aria-labelledby="progress-label"></progress>
         </section>
@@ -49,7 +53,10 @@
   <dialog id="game-dialog" aria-labelledby="dialog-title">
     <div class="dialog-header">
       <h2 id="dialog-title" tabindex="-1"></h2>
-      <form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
+      <div class="header-actions">
+        <button type="button" class="sound-toggle" data-sound-toggle aria-label="Звук" hidden>Звук</button>
+        <form method="dialog"><button class="close" autofocus aria-label="Закрыть">×</button></form>
+      </div>
     </div>
     <div id="dialog-content"></div>
   </dialog>
