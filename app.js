@@ -125,10 +125,8 @@ function showTicket(game, fresh = false) {
       <h3>${fresh ? 'Ура, билет твой!' : 'Твой билет на подарок'}</h3>
       <p>Ты прошла игру «${game.title}»! Покажи QR-код ведущему.</p>
       <canvas class="qr" role="img" aria-label="QR-код билета"></canvas>
-      <a class="ticket-link" target="_blank" rel="noopener">Открыть билет</a>
     </div>`;
   const url = ticketUrl(game);
-  content.querySelector('a').href = url;
   const qr = new QRCode(-1, errorCorrection.M);
   qr.addData(url.href);
   qr.make();
@@ -341,28 +339,28 @@ function showSlots(game) {
     const stops = [600, 850, 1100];
     feedback.textContent = 'Барабаны крутятся…';
     machine.classList.add('spinning');
-    if (!reducedMotion) {
-      let stopped = 0;
-      animationTimer = setInterval(() => {
-        const elapsed = performance.now() - started;
-        if (stopped < 2 && elapsed >= stops[stopped]) {
-          playSound('reel');
-          stopped++;
-        }
-        reelWindows.forEach((reel, index) => {
-          reel.textContent = elapsed >= stops[index]
-            ? result[index]
-            : symbols[(Math.floor(elapsed / 75) + index * 2) % symbols.length];
-        });
-      }, 75);
-    }
+    let stopped = 0;
+    animationTimer = setInterval(() => {
+      const elapsed = performance.now() - started;
+      if (stopped < 2 && elapsed >= stops[stopped]) {
+        playSound('reelStop');
+        stopped++;
+      } else if (elapsed < stops.at(-1)) {
+        playSound('reelSpin');
+      }
+      reelWindows.forEach((reel, index) => {
+        if (elapsed >= stops[index]) reel.textContent = result[index];
+        else if (!reducedMotion) reel.textContent = symbols[(Math.floor(elapsed / 75) + index * 2) % symbols.length];
+      });
+    }, 75);
     spinTimer = setTimeout(() => {
       clearInterval(animationTimer);
       machine.classList.remove('spinning');
       machine.classList.toggle('jackpot', won);
       showResult(result, won ? 'Три подарка! Билет открыт.' : miss.message);
       lever.disabled = won;
-      playSound(won ? 'jackpot' : 'reel');
+      playSound('reelStop');
+      if (won) playSound('jackpot');
       if (won) {
         celebrate();
         ticketButton.hidden = false;
@@ -370,7 +368,7 @@ function showSlots(game) {
       } else {
         lever.focus();
       }
-    }, reducedMotion ? 150 : stops.at(-1));
+    }, stops.at(-1));
   }
 
   lever.addEventListener('pointerdown', event => {

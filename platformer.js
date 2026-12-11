@@ -275,7 +275,7 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
     }
 
     camera = Math.min(worldWidth - width, Math.max(0, player.x - width * 0.37));
-    if (player.x >= worldWidth - (stageIndex === 2 ? 125 : 75) && player.grounded) {
+    if (player.x >= worldWidth - (stageIndex === 2 ? 190 : 75) && player.grounded) {
       if (collected !== friends.length) {
         note.textContent = 'Собери оставшихся друзей.';
       } else if (stageIndex + 1 === stages.length) {
@@ -389,19 +389,47 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
       box(flag + 19, 164, 7, 7, '#282433');
       return;
     }
-    const table = worldWidth - 107 - camera;
-    person(table + 9, 171, 1, '#f7a9d0', 'Мама');
-    person(table + 64, 171, -1, '#9ae7d3', 'Папа');
-    box(table, 193, 97, 9, '#f4c0ce');
-    box(table + 6, 202, 6, 14, '#da9c83');
-    box(table + 85, 202, 6, 14, '#da9c83');
-    box(table + 36, 184, 25, 9, '#ffdfa5');
-    box(table + 40, 179, 17, 5, '#f2a8cc');
-    box(table + 47, 174, 3, 5, '#f1efc9');
-    circle(table + 48, 172, 2, '#ffc65e');
+    const table = worldWidth - 174 - camera;
+    const parents = [
+      { x: table + 27, y: 148, shirt: '#bd719b', hair: '#4c2c40', longHair: true },
+      { x: table + 117, y: 141, shirt: '#537f91', hair: '#51404d', longHair: false },
+    ];
+    for (const { x, y, shirt, hair, longHair } of parents) {
+      box(x - 9, y + 36, 7, floor - y - 36, '#302b42');
+      box(x + 3, y + 36, 7, floor - y - 36, '#302b42');
+      box(x - 15, y + 7, 30, 30, shirt);
+      box(x - 17, y + 17, 5, 17, '#f8bc9e');
+      box(x + 12, y + 17, 5, 17, '#f8bc9e');
+      circle(x, y - 5, 13, hair);
+      if (longHair) box(x - 13, y - 5, 26, 17, hair);
+      circle(x, y, 10, '#f8bc9e');
+      box(x - 8, y - 9, 16, 5, hair);
+      box(x - 5, y - 1, 2, 2, '#33243a');
+      box(x + 3, y - 1, 2, 2, '#33243a');
+    }
+
+    box(table, 184, 154, 10, '#ffe1c1');
+    box(table + 4, 194, 146, 10, '#dc819f');
+    box(table + 9, 204, 7, 12, '#6d4058');
+    box(table + 138, 204, 7, 12, '#6d4058');
+    for (const offset of [-9, 39, 97, 137]) {
+      const x = table + offset;
+      box(x, 195, 26, 13, '#a86580');
+      box(x + 2, 197, 22, 6, '#e4a284');
+      box(x + 3, 208, 4, 8, '#693e54');
+      box(x + 19, 208, 4, 8, '#693e54');
+    }
+    for (const offset of [24, 45, 112, 132]) {
+      box(table + offset, 181, 12, 3, '#fcf3de');
+      box(table + offset + 3, 176, 6, 5, '#e8b4d0');
+    }
+    box(table + 63, 175, 30, 9, '#ffdfa5');
+    box(table + 66, 168, 24, 7, '#f2a8cc');
+    box(table + 76, 161, 3, 7, '#f1efc9');
+    circle(table + 77, 159, 2, '#ffc65e');
     for (let index = 0; index < 5; index++) {
-      const x = table + index * 22;
-      const y = 116 + (index % 2) * 7;
+      const x = table + 15 + index * 31;
+      const y = 105 + (index % 2) * 8;
       box(x, y + 6, 1, 13, '#ffe1d9');
       circle(x, y, 8, colors[index % colors.length]);
     }

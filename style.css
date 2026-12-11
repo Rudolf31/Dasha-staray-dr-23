@@ -310,7 +310,6 @@ dialog[data-game="zodiac"], dialog[data-game="slots"] { width: min(720px, 100% -
 
 .player-ticket { display: grid; justify-items: center; gap: 14px; text-align: center; }
 .qr { width: min(252px, 100%); height: auto; image-rendering: pixelated; border-radius: 10px; }
-.ticket-link { padding: 8px; color: var(--lime); }
 .host-ticket { width: min(100%, 520px); margin: 40px auto; padding: 32px 20px; text-align: center; }
 .host-icon { font-size: 52px; margin: 17px 0 6px; }
 .host-ticket h1 { font-size: clamp(29px, 7vw, 45px); line-height: 1.05; letter-spacing: -.05em; }

@@ -1,19 +1,21 @@
 const preferenceKey = 'dasha-quest-sound';
 const volume = 0.22;
 
-// Each note sets its starting pitch, ending pitch, duration and delay in seconds.
+// Each note sets its starting pitch, ending pitch, duration and delay in seconds, plus optional waveform and gain.
 const effects = {
   tap: [[495, 390, .045, 0]],
   upgrade: [[523, 523, .10, 0], [659, 659, .12, .08], [784, 784, .16, .16]],
   wrong: [[360, 270, .12, 0], [270, 220, .13, .1]],
-  lever: [[240, 110, .12, 0]],
+  lever: [[125, 65, .10, 0, 'triangle', .4], [490, 205, .035, .018, 'square', .09]],
+  reelSpin: [[290, 145, .026, 0, 'square', .065], [115, 95, .045, .009, 'triangle', .17]],
+  reelStop: [[154, 72, .086, 0, 'triangle', .40], [820, 440, .035, .005, 'square', .075]],
   reel: [[410, 300, .045, 0]],
   jump: [[280, 575, .12, 0]],
   friend: [[660, 660, .09, 0], [880, 880, .12, .07]],
   stomp: [[185, 85, .1, 0]],
   hit: [[270, 115, .18, 0]],
   level: [[440, 440, .12, 0], [587, 587, .12, .1], [740, 740, .2, .2]],
-  jackpot: [[523, 523, .12, 0], [659, 659, .12, .1], [784, 784, .12, .2], [1047, 1047, .3, .3]],
+  jackpot: [[784, 784, .14, .085, 'sine'], [1047, 1047, .16, .18, 'sine'], [1319, 1319, .18, .27, 'sine'], [1568, 1568, .26, .36, 'sine'], [2093, 2093, .19, .39, 'sine', .12]],
   ticket: [[659, 659, .14, 0], [784, 784, .14, .11], [880, 880, .14, .22], [1047, 1047, .3, .34], [523, 523, .3, .34]],
 };
 
@@ -95,16 +97,16 @@ export function playSound(name) {
     if (now - lastTap < .05) return;
     lastTap = now;
   }
-  for (const [from, to, duration, delay] of effects[name]) {
+  for (const [from, to, duration, delay, waveform = 'triangle', gain = .34] of effects[name]) {
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
     const start = now + delay;
     const end = start + duration;
-    oscillator.type = 'triangle';
+    oscillator.type = waveform;
     oscillator.frequency.setValueAtTime(from, start);
     oscillator.frequency.exponentialRampToValueAtTime(to, end);
     envelope.gain.setValueAtTime(.001, start);
-    envelope.gain.linearRampToValueAtTime(.34, start + .008);
+    envelope.gain.linearRampToValueAtTime(gain, start + .008);
     envelope.gain.exponentialRampToValueAtTime(.001, end);
     oscillator.connect(envelope);
     envelope.connect(output);
