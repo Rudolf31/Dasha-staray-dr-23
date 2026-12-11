@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17151f">
+  <title>Хохма-квест · День рождения Даши</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./"><span aria-hidden="true">✦</span> Хохма-квест</a>
+      <span class="top-status" id="ticket-count"></span>
+    </header>
+    <main id="quest">
+      <header class="welcome">
+        <div class="eyebrow">День рождения Даши</div>
+        <h1>Жигуль<br>на ножках<span>.</span></h1>
+        <p>Копи хохмы, прокачивайся и открывай игры.<br class="wide"> За каждую победу — билет на подарок.</p>
+      </header>
+
+      <div class="dashboard">
+        <section class="card clicker" aria-label="Кликер">
+          <div class="balance"><strong id="balance">0</strong><span>ХОХМ НА СЧЁТЧИКЕ</span></div>
+          <div class="tap-area">
+            <button class="tap" id="tap" type="button" aria-label="Выдать хохму"><span aria-hidden="true">✦</span><strong>ХОХМА</strong><small id="tap-rate">+1 за тап</small></button>
+          </div>
+          <div class="progress-copy"><span id="progress-label">До первой игры</span><strong id="progress-value"></strong></div>
+          <progress id="progress" value="0" max="40" aria-labelledby="progress-label"></progress>
+        </section>
+        <section class="card upgrades" aria-labelledby="upgrade-heading">
+          <h2 id="upgrade-heading">Прокачка</h2>
+          <p class="muted">У каждого улучшения несколько уровней.</p>
+          <div id="upgrades"></div>
+        </section>
+      </div>
+
+      <section class="games" aria-labelledby="games-heading">
+        <h2 id="games-heading">Мини-игры</h2>
+        <div class="game-grid" id="games"></div>
+        <p class="complete" id="complete" hidden>Все три билета у тебя. С днём рождения, Даша! ✦</p>
+      </section>
+    </main>
+    <main id="host" hidden></main>
+  </div>
+
+  <dialog id="game-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h2 id="dialog-title" tabindex="-1"></h2>
+      <form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>
