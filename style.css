@@ -183,7 +183,7 @@ dialog[data-game="zodiac"], dialog[data-game="slots"] { width: min(720px, 100% -
 .guest.wrong { border-color: var(--pink); }
 .guest.correct { border-color: var(--lime); }
 .guest-portrait {
-  aspect-ratio: 1.55;
+  aspect-ratio: 1.15;
   position: relative;
   display: grid;
   place-items: center;
@@ -204,6 +204,7 @@ dialog[data-game="zodiac"], dialog[data-game="slots"] { width: min(720px, 100% -
   font-size: 23px;
   font-weight: 850;
 }
+.avatar.has-photo { position: absolute; inset: 0; width: 100%; max-width: none; aspect-ratio: auto; border-radius: 0; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .guest-state { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: #292137; color: var(--guest-color); font-size: 13px; font-weight: 800; }
 .guest.wrong .guest-state { background: var(--pink); color: #2a2131; }

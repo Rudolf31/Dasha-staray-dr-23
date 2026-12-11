@@ -5,15 +5,15 @@ const height = 254;
 const floor = 216;
 const stages = [
   {
-    name: 'Двор', sky: ['#242039', '#61456a'], skyline: '#3b3051', accent: '#c2aaff',
+    name: 'Двор', sky: ['#242039', '#61456a'], accent: '#c2aaff',
     ground: [[0, 270], [326, 294], [678, 302]],
     ledges: [[144, 164, 88], [479, 160, 90], [524, 107, 99]],
     friends: [[90, 195], [190, 143], [540, 86], [818, 195]],
     patrols: [['runner', 386, 462, 1.8]],
   },
   {
-    name: 'Крыши', sky: ['#1c3049', '#49607d'], skyline: '#2c405e', accent: '#99e3f6',
-    ground: [[0, 240], [304, 248], [619, 211], [894, 266]],
+    name: 'Студенческий союз МИРЭА', sky: ['#233351', '#57647a'], accent: '#ffe06b',
+    ground: [[0, 304], [304, 315], [619, 275], [894, 266]],
     ledges: [[92, 158, 92], [129, 102, 89], [657, 163, 74], [710, 111, 90]],
     friends: [[169, 81], [478, 195], [747, 90], [1055, 195]],
     patrols: [['flyer', 381, 459, 2.5], ['thrower', 970, 995, 1.6]],
@@ -81,15 +81,13 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
     stage = stages[stageIndex];
     const guestOffset = stages.slice(0, stageIndex).reduce((sum, level) => sum + level.friends.length, 1);
     friends = stage.friends.map(([x, y], index) => ({
-      x, y, name: guests[guestOffset + index].name, color: colors[index % colors.length], collected: false,
+      x, y, guest: guests[guestOffset + index], collected: false,
     }));
     enemies = stage.patrols.map(([kind, left, right, speed]) => ({
       kind, left, right, speed, x: left, bottom: floor, nextShot: 0, defeated: false,
     }));
     projectiles = [];
-    party = guests.slice(1, guestOffset).map((guest, index) => ({
-      name: guest.name, color: colors[index % colors.length],
-    }));
+    party = guests.slice(1, guestOffset);
     ground = stage.ground.map(([x, w]) => ({ x, w, y: floor }));
     const ledges = stage.ledges.map(([x, y, w]) => ({ x, y, w }));
     surfaces = [...ledges, ...ground].sort((a, b) => a.y - b.y);
@@ -267,11 +265,11 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
       if (friend.collected || Math.abs(player.x + player.w / 2 - friend.x) > 22 ||
           Math.abs(player.y + player.h / 2 - friend.y) > 24) continue;
       friend.collected = true;
-      party.push(friend);
+      party.push(friend.guest);
       playSound('friend');
       collected++;
       updateFriendCount();
-      note.textContent = collected === friends.length ? 'Все в сборе!' : `${friend.name} в команде!`;
+      note.textContent = collected === friends.length ? 'Все в сборе!' : `${friend.guest.name} в команде!`;
     }
 
     camera = Math.min(worldWidth - width, Math.max(0, player.x - width * 0.37));
@@ -304,6 +302,94 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
     ctx.fill();
   }
 
+  function paperPlane(x, y, direction) {
+    box(x - 9, y - 3, 18, 2, '#fff8e9');
+    box(x - 6 * direction - 4, y - 1, 13, 3, '#fff8e9');
+    box(x - 6 * direction - 2, y + 2, 6, 2, '#cbd0dd');
+    box(x - 7 * direction, y + 4, 3, 2, '#ffe06b');
+  }
+
+  function drawCampus() {
+    const entry = 66 - camera;
+    const hall = 270 - camera;
+    box(hall, 36, 890, 180, '#464858');
+    box(hall, 36, 890, 7, '#7c7880');
+    box(hall, 200, 890, 16, '#333748');
+    for (let offset = 12; offset < 875; offset += 77) {
+      box(hall + offset, 48, 54, 5, '#e5dbb8');
+      box(hall + offset - 8, 57, 2, 143, '#555869');
+    }
+
+    box(entry, 36, 204, 86, '#abb2bb');
+    for (let offset = 0; offset < 204; offset += 39) {
+      box(entry + offset, 36, 2, 86, '#929daa');
+    }
+    box(entry, 111, 204, 11, '#d9d8d2');
+    box(entry + 12, 53, 180, 31, '#333b52');
+    text('РТУ МИРЭА', entry + 102, 68, '#ffe06b', 20);
+    text('ПРОСПЕКТ ВЕРНАДСКОГО, 78', entry + 102, 97, '#222c41', 9);
+
+    box(entry, 122, 24, 94, '#abb2bb');
+    box(entry + 24, 122, 58, 94, '#415573');
+    box(entry + 29, 127, 47, 62, '#7389a0');
+    box(entry + 82, 122, 11, 94, '#abb2bb');
+    box(entry + 93, 122, 111, 94, '#464858');
+    box(entry + 93, 200, 177, 16, '#333748');
+    box(entry + 93, 122, 111, 7, '#7c7880');
+    box(entry + 103, 128, 30, 72, '#657688');
+    box(entry + 125, 153, 4, 8, '#dbd6c0');
+    box(entry + 100, 211, 94, 5, '#a99365');
+
+    box(hall + 9, 76, 244, 45, '#272b3b');
+    text('СТУДЕНЧЕСКИЙ СОЮЗ МИРЭА', hall + 131, 94, '#fff2b5', 13);
+    text('V 425', hall + 131, 109, '#ffe06b', 10);
+    box(hall + 72, 145, 113, 71, '#333848');
+    box(hall + 72, 145, 113, 11, '#bb9d55');
+    text('ЗАЯВЛЕНИЯ', hall + 128, 180, '#fff2b5', 11);
+    for (let offset = 0; offset < 4; offset++) {
+      box(hall + 91 + offset * 10, 137 + offset % 2, 17, 5, '#f0ead7');
+    }
+
+    box(hall + 306, 62, 262, 139, '#ebba45');
+    box(hall + 312, 69, 250, 125, '#ffe06b');
+    text('ИПТИП', hall + 437, 86, '#2b2935', 24);
+    text('ПОЗНАКОМИМСЯ?', hall + 437, 126, '#2b2935', 12);
+    for (let offset = 0; offset < 50; offset += 7) {
+      box(hall + 324 + offset, 144, 4, 12, '#302a35');
+      box(hall + 324 + offset + 3, 144, 3, 12, '#f4ba31');
+    }
+    text('ФЕНЕЧКИ', hall + 350, 175, '#302a35', 9);
+    paperPlane(hall + 485, 150, 1);
+    paperPlane(hall + 525, 113, -1);
+    paperPlane(hall + 384, 101, 1);
+
+    box(hall + 601, 77, 211, 66, '#303344');
+    text('ФАКЕЛ', hall + 706, 96, '#ffe06b', 19);
+    text('ПЕРВЫЙ КУРС · НАСТАВНИКИ', hall + 706, 119, '#fff2b5', 10);
+  }
+
+  function drawCat(x, y) {
+    const ginger = '#d37134';
+    const stripe = '#a74c29';
+    box(x - 24, y + 14, 29, 7, ginger);
+    box(x - 28, y + 8, 8, 12, ginger);
+    circle(x, y + 10, 16, ginger);
+    circle(x + 11, y - 5, 12, '#ea9348');
+    box(x + 2, y - 17, 6, 10, '#ea9348');
+    box(x + 16, y - 18, 6, 11, '#ea9348');
+    box(x + 3, y - 15, 3, 5, '#f8a391');
+    box(x + 17, y - 16, 3, 5, '#f8a391');
+    box(x - 10, y + 1, 3, 12, stripe);
+    box(x - 4, y - 2, 3, 12, stripe);
+    box(x + 8, y - 13, 2, 5, stripe);
+    box(x + 13, y - 13, 2, 5, stripe);
+    circle(x + 12, y + 1, 6, '#ffe2b1');
+    box(x + 6, y - 5, 3, 2, '#353046');
+    box(x + 16, y - 5, 3, 2, '#353046');
+    box(x + 11, y, 3, 2, '#a85158');
+    box(x + 1, y + 24, 15, 4, '#ffe2b1');
+  }
+
   function drawBackground() {
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0, stage.sky[0]);
@@ -327,6 +413,18 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
         box(x + 150, 164, 79, 36, '#784968');
       }
       box(0, 206, width, 10, '#713f56');
+      const couch = 905 - camera;
+      box(couch, 151, 91, 41, '#623d65');
+      box(couch + 5, 177, 81, 18, '#a37094');
+      box(couch, 194, 91, 14, '#76486e');
+      box(couch + 8, 208, 6, 8, '#482e48');
+      box(couch + 77, 208, 6, 8, '#482e48');
+      drawCat(couch + 46, 149);
+      return;
+    }
+
+    if (stageIndex === 1) {
+      drawCampus();
       return;
     }
 
@@ -335,45 +433,78 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
       const x = (i * 67 + 450 - camera * 0.14) % width;
       box(x, 19 + (i * 41) % 98, 2, 2, '#fbdbeb');
     }
-    if (stageIndex === 0) {
-      for (let x = 30 - camera * 0.52; x < width; x += 151) {
-        box(x - 4, 134, 8, 80, '#4d4046');
-        circle(x - 13, 139, 22, '#45605b');
-        circle(x + 10, 126, 28, '#52706a');
-        circle(x + 23, 147, 21, '#405852');
-        box(x + 40, 179, 60, 7, '#a67986');
-        box(x + 40, 190, 60, 6, '#c29398');
-        box(x + 45, 196, 5, 15, '#493643');
-        box(x + 90, 196, 5, 15, '#493643');
-      }
-    } else {
-      for (let i = 0; i < 16; i++) {
-        const x = i * 64 - camera * 0.35;
-        const roof = 117 + (i * 29) % 75;
-        box(x, roof, 50, height - roof, stage.skyline);
-        box(x + 6, roof - 4, 47, 5, '#6584a1');
-        box(x + 17, roof - 23, 4, 23, '#7694b3');
-        box(x + 9, roof - 20, 21, 2, '#7694b3');
-        for (let row = roof + 11; row < height; row += 16) {
-          box(x + 9, row, 6, 5, '#d3b8a5');
-          box(x + 29, row, 6, 5, '#819ab5');
-        }
-      }
+    for (let x = 30 - camera * 0.52; x < width; x += 151) {
+      box(x - 4, 134, 8, 80, '#4d4046');
+      circle(x - 13, 139, 22, '#45605b');
+      circle(x + 10, 126, 28, '#52706a');
+      circle(x + 23, 147, 21, '#405852');
+      box(x + 40, 179, 60, 7, '#a67986');
+      box(x + 40, 190, 60, 6, '#c29398');
+      box(x + 45, 196, 5, 15, '#493643');
+      box(x + 90, 196, 5, 15, '#493643');
     }
   }
 
-  function person(x, y, direction, color, name = '') {
-    box(x + 4, y + 20, 5, 10, '#f6b4ce');
-    box(x + 14, y + 20, 5, 10, '#f6b4ce');
-    box(x + 1, y + 13, 21, 11, color);
-    circle(x + 12, y + 9, 8, '#f8bc9e');
-    for (let offset = 0; offset < 4; offset++) circle(x + 6 + offset * 4, y + 4, 4, '#33243a');
-    box(x + 10 + 4 * direction, y + 8, 2, 2, '#282433');
-    if (name) text(name, x + 11, y - 9, '#fff5dd');
+  function person(x, y, direction, guest, moving = false) {
+    const { hair, shirt, hairStyle, accent = shirt, detail, accessory, frames = '#503743' } = guest.appearance;
+    const stride = moving ? Math.round(2 * Math.sin(stageTime * 22)) : 0;
+    const skin = '#f5bd9f';
+    const ink = '#2c2336';
+    if (hairStyle !== 'short') {
+      const length = hairStyle === 'bob' ? 13 : 20;
+      box(x + 3, y + 4, 18, length, hair);
+    }
+    box(x + 4, y + 21, 5, 8 + stride, '#50536b');
+    box(x + 14, y + 21, 5, 8 - stride, '#50536b');
+    box(x + 3, y + 27 + stride, 7, 3, ink);
+    box(x + 13, y + 27 - stride, 7, 3, ink);
+    box(x + 1, y + 13, 21, 11, shirt);
+    if (detail === 'sleeves') {
+      box(x + 1, y + 15, 4, 8, accent);
+      box(x + 18, y + 15, 4, 8, accent);
+    } else if (detail === 'checks') {
+      box(x + 5, y + 15, 4, 4, accent);
+      box(x + 13, y + 15, 4, 4, accent);
+      box(x + 9, y + 19, 4, 4, accent);
+    } else if (detail === 'collar') {
+      box(x + 10, y + 14, 4, 8, accent);
+    }
+    circle(x + 12, y + 8, 7, skin);
+    if (hairStyle === 'waves') {
+      for (let lock = 0; lock < 4; lock++) circle(x + 5 + lock * 4, y + 3, 3, hair);
+      circle(x + 4, y + 11, 3, hair);
+      circle(x + 20, y + 12, 3, hair);
+    } else {
+      box(x + 5, y + 2, 14, 4, hair);
+      box(x + (direction > 0 ? 5 : 16), y + 5, 3, 5, hair);
+    }
+    if (accessory === 'glasses') {
+      box(x + 6, y + 7, 12, 4, frames);
+      box(x + 7, y + 8, 4, 2, skin);
+      box(x + 13, y + 8, 4, 2, skin);
+    } else {
+      box(x + 10 + 4 * direction, y + 8, 2, 2, ink);
+    }
+    if (accessory === 'beanie') {
+      circle(x + 12, y + 3, 7, accent);
+      box(x + 4, y + 3, 16, 4, accent);
+    } else if (accessory === 'bouquet') {
+      const bouquet = x + (direction > 0 ? 20 : 2);
+      box(bouquet - 4, y + 16, 8, 8, '#ead3a7');
+      box(bouquet - 2, y + 21, 4, 5, '#efc190');
+      box(bouquet - 3, y + 13, 6, 5, '#57764c');
+      circle(bouquet - 4, y + 13, 3, '#efa5c8');
+      circle(bouquet, y + 10, 3, '#ffe18a');
+      circle(bouquet + 4, y + 13, 3, '#cdb2ff');
+    } else if (accessory === 'mic') {
+      const mic = x + (direction > 0 ? 19 : 3);
+      box(mic - 1, y + 16, 3, 7, '#a7a4b8');
+      circle(mic, y + 15, 2, '#e5ddec');
+    }
   }
 
-  function text(value, x, y, color) {
-    ctx.font = 'bold 12px system-ui';
+  function text(value, x, y, color, size = 12) {
+    ctx.font = `bold ${size}px system-ui`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = color;
@@ -442,6 +573,18 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
       const grounded = surface.y === floor;
       box(x, surface.y, surface.w, grounded ? 38 : 9, stageIndex === 2 ? '#754760' : '#322447');
       box(x, surface.y, surface.w, 4, stage.accent);
+      if (stageIndex === 1 && grounded) {
+        const paving = Math.max(0, Math.min(surface.w, 159 - surface.x));
+        box(x, surface.y + 4, paving, 34, '#47546a');
+        box(x + paving, surface.y + 4, surface.w - paving, 34, '#303747');
+        for (let offset = 16; offset < surface.w; offset += 32) {
+          box(x + offset, surface.y + 4, 1, 12, '#5e6070');
+        }
+      }
+      if (stageIndex === 1 && !grounded) {
+        box(x + 5, surface.y + 9, 4, 47, '#bca983');
+        box(x + surface.w - 9, surface.y + 9, 4, 47, '#bca983');
+      }
       if (stageIndex === 2) {
         if (grounded) {
           for (let offset = 12; offset < surface.w; offset += 31) box(x + offset, floor + 4, 1, 34, '#bc806e');
@@ -458,13 +601,8 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
     for (const friend of friends) {
       if (friend.collected) continue;
       const x = friend.x - camera;
-      const { y, color } = friend;
-      circle(x, y, 13, color);
-      ctx.font = 'bold 12px system-ui';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#211827';
-      ctx.fillText(friend.name[0].toUpperCase(), x, y + 1);
+      person(x - 11, friend.y - 9, 1, friend.guest);
+      text(friend.guest.name, x, friend.y - 19, '#fff5dd');
     }
 
     for (const enemy of enemies) {
@@ -487,8 +625,13 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
       box(x + 2, y + 9, 3, 4, '#33203c');
     }
     for (const shot of projectiles) {
-      box(shot.x - camera - Math.sign(shot.vx) * 10, shot.y - 2, 11, 4, '#e79a71');
-      circle(shot.x - camera, shot.y, 6, '#ffdc80');
+      const direction = Math.sign(shot.vx);
+      if (stageIndex === 1) {
+        paperPlane(shot.x - camera, shot.y, direction);
+      } else {
+        box(shot.x - camera - direction * 10, shot.y - 2, 11, 4, '#e79a71');
+        circle(shot.x - camera, shot.y, 6, '#ffdc80');
+      }
     }
 
     let sample = trail.length - 1;
@@ -496,10 +639,10 @@ export function mountPlatformer(container, guests, initialStage, onStageChange, 
       const targetDistance = trailDistance - (index + 1) * 23;
       while (sample > 0 && trail[sample].distance > targetDistance) sample--;
       const point = trail[sample];
-      person(point.x - camera, point.y, point.direction, friend.color, friend.name[0].toUpperCase());
+      person(point.x - camera, point.y, point.direction, friend, player.vx !== 0 && finishTime === 0);
     }
     if (immunity === 0 || Math.floor(immunity * 14) % 2 !== 1) {
-      person(player.x - camera, player.y, player.direction, '#e7f783');
+      person(player.x - camera, player.y, player.direction, guests[0], player.vx !== 0 && finishTime === 0);
     }
   }
 

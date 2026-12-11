@@ -9,7 +9,7 @@ const storageKey = 'dasha-birthday-quest-v1';
 const maxSpins = 10;
 const winChance = 0.12;
 const upgrades = [
-  { id: 'tap', name: 'Кудрявый турбонаддув', icon: '↗', unit: 'за тап', rates: [1, 2, 4, 7, 11, 16], costs: [35, 140, 480, 1250, 2800] },
+  { id: 'tap', name: 'Кудрявый турбонаддув', icon: '↗', unit: 'за тап', rates: [1, 2, 4, 7, 11, 16], costs: [1, 1, 1, 1, 1] }, // 35, 140, 480, 1250, 2800
   { id: 'auto', name: 'Хохма на холостых', icon: '⏱', unit: 'в секунду', rates: [0, 1, 3, 6, 11, 18], costs: [85, 320, 950, 2300, 4800] },
 ];
 
@@ -199,8 +199,13 @@ function showZodiac(game) {
   const grid = content.querySelector('.guest-grid');
   const count = content.querySelector('.zodiac-count');
   const meter = content.querySelector('#zodiac-progress');
+  const feedback = content.querySelector('.feedback');
+  const ready = guests.every(guest => signs.includes(guest.sign));
+  const submit = content.querySelector('[type="submit"]');
+  submit.disabled = !ready;
+  if (!ready) feedback.textContent = 'Проверка будет доступна, когда организатор добавит знаки гостей.';
   function updateZodiacProgress() {
-    const selected = guests.filter((_, index) => signs.includes(progress.guesses[index])).length;
+    const selected = guests.filter(guest => signs.includes(progress.guesses[guest.name])).length;
     count.textContent = `${selected} из ${guests.length} выбрано`;
     meter.value = selected;
   }
@@ -214,7 +219,11 @@ function showZodiac(game) {
     if (guest.photo) {
       const photo = document.createElement('img');
       photo.alt = '';
-      photo.addEventListener('load', () => avatar.replaceChildren(photo), { once: true });
+      photo.style.objectPosition = guest.photoFocus ?? 'center';
+      photo.addEventListener('load', () => {
+        avatar.replaceChildren(photo);
+        avatar.classList.add('has-photo');
+      }, { once: true });
       photo.src = guest.photo;
     }
     card.dataset.tone = String(index % 4);
@@ -222,17 +231,17 @@ function showZodiac(game) {
     const select = card.querySelector('select');
     select.name = String(index);
     select.append(new Option('Выбери знак', ''), ...signs.map(sign => new Option(sign, sign)));
-    select.value = progress.guesses[index] ?? '';
+    select.value = progress.guesses[guest.name] ?? '';
     const marker = card.querySelector('.guest-state');
     marker.textContent = select.value ? '✓' : '✧';
     select.addEventListener('change', () => {
-      progress.guesses[index] = select.value;
+      progress.guesses[guest.name] = select.value;
       save();
       card.classList.remove('wrong', 'correct');
       marker.textContent = select.value ? '✓' : '✧';
       updateZodiacProgress();
       select.removeAttribute('aria-invalid');
-      content.querySelector('.feedback').textContent = '';
+      if (ready) feedback.textContent = '';
     });
     grid.append(card);
   }
@@ -240,6 +249,7 @@ function showZodiac(game) {
   updateZodiacProgress();
   content.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
+    if (!ready) return;
     const fields = [...grid.querySelectorAll('select')];
     let firstWrong;
     let correct = 0;
@@ -260,7 +270,7 @@ function showZodiac(game) {
     if (correct === guests.length) {
       finish(game);
     } else {
-      content.querySelector('.feedback').textContent = `Верно ${correct} из ${guests.length}. Проверь выделенные карточки.`;
+      feedback.textContent = `Верно ${correct} из ${guests.length}. Проверь выделенные карточки.`;
       playSound('wrong');
       firstWrong.focus();
     }
