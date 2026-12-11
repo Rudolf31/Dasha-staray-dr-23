@@ -1,5 +1,6 @@
 const preferenceKey = 'dasha-quest-sound';
 const volume = 0.22;
+const musicUrl = new URL('./assets/party-loop.mp3', import.meta.url);
 
 // Each note sets its starting pitch, ending pitch, duration and delay in seconds, plus optional waveform and gain.
 const effects = {
@@ -31,6 +32,48 @@ let output;
 let resuming;
 let lastTap = -Infinity;
 
+let musicOutput;
+let musicBuffer;
+let musicLoad;
+let musicSource;
+let musicOffset = 0;
+let musicStarted = 0;
+
+function syncMusic() {
+  if (!context) return;
+  if (!enabled || document.hidden) {
+    if (musicSource) {
+      musicOffset = (musicOffset + context.currentTime - musicStarted) % musicBuffer.duration;
+      musicSource.stop();
+      musicSource.disconnect();
+      musicSource = undefined;
+    }
+    return;
+  }
+  if (context.state !== 'running' || musicSource) return;
+  if (!musicBuffer) {
+    musicLoad ??= fetch(musicUrl)
+      .then(response => {
+        if (!response.ok) throw new Error('Music unavailable');
+        return response.arrayBuffer();
+      })
+      .then(bytes => context.decodeAudioData(bytes))
+      .then(buffer => {
+        musicBuffer = buffer;
+        syncMusic();
+      })
+      .catch(() => {});
+    return;
+  }
+
+  musicSource = context.createBufferSource();
+  musicSource.buffer = musicBuffer;
+  musicSource.loop = true;
+  musicSource.connect(musicOutput);
+  musicStarted = context.currentTime;
+  musicSource.start(musicStarted, musicOffset);
+}
+
 function unlock() {
   if (!enabled) return;
   const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext;
@@ -41,10 +84,15 @@ function unlock() {
       output = context.createGain();
       output.gain.value = volume;
       output.connect(context.destination);
+      musicOutput = context.createGain();
+      musicOutput.gain.value = 0.19;
+      musicOutput.connect(output);
+      context.addEventListener('statechange', syncMusic);
     }
     if (context.state !== 'running' && !resuming) {
-      resuming = context.resume().catch(() => {}).finally(() => { resuming = undefined; });
+      resuming = context.resume().then(syncMusic).catch(() => {}).finally(() => { resuming = undefined; });
     }
+    syncMusic();
   } catch {
     // Audio is optional. The quest remains playable.
   }
@@ -74,11 +122,14 @@ export function mountSound() {
       if (enabled) {
         unlock();
         playSound('reel');
+      } else {
+        syncMusic();
       }
     });
   }
   render();
   if (!supported) return;
+  document.addEventListener('visibilitychange', syncMusic);
   for (const gesture of ['pointerup', 'keydown', 'click']) {
     document.addEventListener(gesture, unlock, { capture: true });
   }
